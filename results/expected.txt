@@ -1,0 +1,183 @@
+New initial states, successes per seed /400, mean and sample SD (%)
+Global48_Gaze [ 97 136  90 159 222 159 148  93 157 171] 35.8 10.2847
+Crop48_NoGaze [320 336 316 329 338 331 224 333 321 360] 80.2 9.0437
+Crop48_Gaze_Tracker [348 354 349 328 347 330 305 323 324 367] 84.375 4.6177
+Crop48_Gaze_NoJEPA [331 355 315 368 369 344] 86.75 5.3362
+Global128_Gaze [103  72  53] 19.0 6.3097
+Seeds 42 through 51, crop minus global, then crop minus no Gaze
+  delta +48.5750 pp, SD 10.9804, CI [40.72 56.43], t=13.98920, p=2.064548e-07, flip=0.001953125, wins=10
+  delta +4.1750 pp, SD 6.5670, CI [-0.523  8.873], t=2.01043, p=0.0752761, flip=0.04882812, wins=7
+Holm-adjusted paired t probabilities 4.1290967851115204e-07 0.07527609677085627
+Seeds 45 through 51, crop minus global, then crop minus no Gaze
+  delta +43.3929 pp, SD 8.1597, CI [35.846 50.939], t=14.07000, p=8.044273e-06, flip=0.015625, wins=7
+  delta +3.1429 pp, SD 7.7026, CI [-3.981 10.267], t=1.07953, p=0.3218236, flip=0.390625, wins=4
+Holm-adjusted paired t probabilities 1.6088546170735363e-05 0.32182357349299157
+State prediction on minus off
+  delta -1.0833 pp, SD 6.7206, CI [-8.136  5.97 ], t=-0.39485, p=0.7092369, flip=0.65625, wins=2
+Per-task successes, new initial states /400
+Global48_Gaze [268, 11, 337, 218, 112, 70, 269, 76, 38, 33]
+Crop48_Gaze_Tracker [388, 261, 369, 357, 343, 339, 385, 323, 350, 260]
+Crop48_NoGaze [336, 226, 348, 354, 365, 306, 379, 320, 319, 255]
+Full sample, arm / localization / n / successes / failures / lifts / lifts with success
+Crop48_Gaze_Tracker 1 4830 4248 582 4 4
+Crop48_Gaze_Tracker 0 170 0 170 143 0
+Crop48_Gaze_Tracker None 5000 4248 752 147 4
+Global48_Gaze 1 4830 1773 3057 106 1
+Global48_Gaze 0 170 20 150 38 0
+Global48_Gaze None 5000 1793 3207 144 1
+Recorded localization ms 1730.453
+Joint successes, median step difference 278 8.0
+Horizon Global128_Gaze 100 [25, 28]
+Horizon Global48_Gaze 100 [26, 26]
+Horizon Crop48_NoGaze 100 [75, 78]
+Horizon Crop48_Gaze_Tracker 100 [89, 89]
+Max distractor error among target-correct scenes 0.03698061779141426
+Distractor threshold 0.03: 475 scenes, same as 0.08: False
+Distractor threshold 0.04: 483 scenes, same as 0.08: True
+Distractor threshold 0.05: 483 scenes, same as 0.08: True
+Distractor threshold 0.06: 483 scenes, same as 0.08: True
+Distractor threshold 0.07: 483 scenes, same as 0.08: True
+Distractor threshold 0.08: 483 scenes, same as 0.08: True
+Distractor threshold 0.09: 483 scenes, same as 0.08: True
+Distractor threshold 0.10: 483 scenes, same as 0.08: True
+Frozen A successes, lifts [443, 0]
+Frozen B successes, lifts [32, 210]
+Frozen C successes, lifts [368, 3]
+Frozen D successes, lifts [10, 341]
+Frozen E successes, lifts [38, 12]
+Frozen F successes, lifts [44, 0]
+A-B, C-D, A-C, B-D (pp) [85.0932 74.1201 15.528   4.5549]
+Interaction, scene CI 10.973084886128365 [ 5.797 16.149]
+Interaction per task [ -6.     26.     30.     68.085 -44.     18.      4.     -2.222   4.
+  14.634]
+Task cluster CI, weighted by scene count [-6.314 28.118]
+E inside 20 / 39 tasks with successes [0, 1, 2, 3, 4, 5, 6, 7]
+E outside 18 / 444 tasks with successes [0, 2, 4, 5, 6]
+F inside 44 / 50 tasks with successes [2]
+F outside 0 / 433 tasks with successes []
+RandomCenter_NoGaze [82 95 93] full lifts 118 successes by task /120 [14, 0, 111, 88, 0, 0, 54, 0, 3, 0]
+FixedCenter_NoGaze [91 85 86] full lifts 172 successes by task /120 [12, 0, 96, 81, 3, 0, 70, 0, 0, 0]
+DistractorCenter_NoGaze [230 228 196] full lifts 13 successes by task /120 [114, 105, 104, 67, 20, 105, 46, 19, 74, 0]
+Object A-D /1200 [ 954 1051  985 1077]
+Object effect by seed and mean [ 22.    -11.125  12.75 ] 7.875
+Object effect by seed and mean [-6.5    6.125  7.5  ] 2.375
+Object effect by seed and mean [ 4.5   3.25 -9.  ] -0.4166666666666667
+A_orig successes, lifts 0 86
+B_full successes, lifts 94 0
+C_pos successes, lifts 93 0
+Paired swap success difference and scene CI 92.15686274509804 [88.235 96.078]
+Paired swap success difference and scene CI 0.9803921568627451 [-4.902  7.843]
+
+P3-A | markers on 200 development support scenes
+box_slow repairs/false flips/truncations 16 19 7 mean ms / tokens 2429.7 196.1
+corner_slow repairs/false flips/truncations 17 4 3 mean ms / tokens 2457.0 174.2
+box_box_slow repairs/false flips/truncations 17 46 24 mean ms / tokens 4226.9 324.0
+box_clean_slow repairs/false flips/truncations 17 10 10 mean ms / tokens 3524.6 262.3
+zoom_slow repairs/false flips/truncations 17 4 5 mean ms / tokens 3203.3 248.7
+
+P4-A | 950 selection scenes. Denominator for repairs = support errors.
+Natural scenes, geometry vs fixed disagreements 1050 0
+edge               corner fast    n=950 gate=289 calls=289 ms=194.6 trunc=0 stop=6 rep=38/41 ff=46/251 dSuccess=[-102,+48] dLift=[-82,+68]
+  Dev              corner fast    n=500 gate=150 calls=150 ms=188.5 trunc=0 stop=4 rep=17/17 ff=21/133 dSuccess=[-52,-40] dLift=[+15,+27]
+  P2-C             corner fast    n=240 gate=82 calls=82 ms=229.4 trunc=0 stop=1 rep=16/18 ff=9/66 dSuccess=[+34,+46] dLift=[-41,-29]
+  P3-C             corner fast    n=210 gate=57 calls=57 ms=169.5 trunc=0 stop=1 rep=5/6 ff=16/52 dSuccess=[-84,+42] dLift=[-56,+70]
+edge               corner slow    n=950 gate=289 calls=289 ms=606.5 trunc=0 stop=0 rep=38/41 ff=0/251 dSuccess=+199 dLift=-189
+  Dev              corner slow    n=500 gate=150 calls=150 ms=611.0 trunc=0 stop=0 rep=17/17 ff=0/133 dSuccess=+94 dLift=-84
+  P2-C             corner slow    n=240 gate=82 calls=82 ms=589.3 trunc=0 stop=0 rep=16/18 ff=0/66 dSuccess=+89 dLift=-80
+  P3-C             corner slow    n=210 gate=57 calls=57 ms=615.4 trunc=0 stop=0 rep=5/6 ff=0/52 dSuccess=+16 dLift=-25
+edge               corner cascade n=950 gate=289 calls=379 ms=420.8 trunc=0 stop=0 rep=38/41 ff=0/251 dSuccess=+199 dLift=-189
+  Dev              corner cascade n=500 gate=150 calls=192 ms=401.2 trunc=0 stop=0 rep=17/17 ff=0/133 dSuccess=+94 dLift=-84
+  P2-C             corner cascade n=240 gate=82 calls=108 ms=442.8 trunc=0 stop=0 rep=16/18 ff=0/66 dSuccess=+89 dLift=-80
+  P3-C             corner cascade n=210 gate=57 calls=79 ms=442.3 trunc=0 stop=0 rep=5/6 ff=0/52 dSuccess=+16 dLift=-25
+edge               zoom   fast    n=950 gate=289 calls=289 ms=199.0 trunc=0 stop=0 rep=36/41 ff=26/251 dSuccess=[+41,+149] dLift=[-135,-27]
+  Dev              zoom   fast    n=500 gate=150 calls=150 ms=190.9 trunc=0 stop=0 rep=17/17 ff=14/133 dSuccess=[+12,+30] dLift=[-22,-4]
+  P2-C             zoom   fast    n=240 gate=82 calls=82 ms=228.6 trunc=0 stop=0 rep=15/18 ff=2/66 dSuccess=[+77,+83] dLift=[-69,-63]
+  P3-C             zoom   fast    n=210 gate=57 calls=57 ms=184.6 trunc=0 stop=0 rep=4/6 ff=10/52 dSuccess=[-48,+36] dLift=[-44,+40]
+edge               zoom   slow    n=950 gate=289 calls=289 ms=889.8 trunc=8 stop=0 rep=37/41 ff=1/251 dSuccess=+190 dLift=-179
+  Dev              zoom   slow    n=500 gate=150 calls=150 ms=888.0 trunc=3 stop=0 rep=17/17 ff=1/133 dSuccess=+88 dLift=-78
+  P2-C             zoom   slow    n=240 gate=82 calls=82 ms=815.2 trunc=0 stop=0 rep=16/18 ff=0/66 dSuccess=+89 dLift=-80
+  P3-C             zoom   slow    n=210 gate=57 calls=57 ms=979.5 trunc=5 stop=0 rep=4/6 ff=0/52 dSuccess=+13 dLift=-21
+edge               zoom   cascade n=950 gate=289 calls=351 ms=416.1 trunc=4 stop=0 rep=35/41 ff=1/251 dSuccess=+181 dLift=-168
+  Dev              zoom   cascade n=500 gate=150 calls=181 ms=408.9 trunc=1 stop=0 rep=17/17 ff=1/133 dSuccess=+88 dLift=-78
+  P2-C             zoom   cascade n=240 gate=82 calls=99 ms=396.5 trunc=0 stop=0 rep=15/18 ff=0/66 dSuccess=+85 dLift=-74
+  P3-C             zoom   cascade n=210 gate=57 calls=71 ms=455.8 trunc=3 stop=0 rep=3/6 ff=0/52 dSuccess=+8 dLift=-16
+support            corner fast    n=950 gate=460 calls=460 ms=307.9 trunc=0 stop=6 rep=41/41 ff=167/419 dSuccess=[-644,-116] dLift=[+258,+786]
+  Dev              corner fast    n=500 gate=200 calls=200 ms=251.5 trunc=0 stop=4 rep=17/17 ff=71/183 dSuccess=[-260,-248] dLift=[+312,+324]
+  P2-C             corner fast    n=240 gate=120 calls=120 ms=329.9 trunc=0 stop=1 rep=18/18 ff=27/102 dSuccess=[-26,+16] dLift=[+34,+76]
+  P3-C             corner fast    n=210 gate=140 calls=140 ms=417.0 trunc=0 stop=1 rep=6/6 ff=69/134 dSuccess=[-358,+116] dLift=[-88,+386]
+support            corner slow    n=950 gate=460 calls=460 ms=1174.7 trunc=10 stop=0 rep=41/41 ff=9/419 dSuccess=+176 dLift=-139
+  Dev              corner slow    n=500 gate=200 calls=200 ms=982.8 trunc=3 stop=0 rep=17/17 ff=4/183 dSuccess=+78 dLift=-60
+  P2-C             corner slow    n=240 gate=120 calls=120 ms=1067.8 trunc=2 stop=0 rep=18/18 ff=2/102 dSuccess=+91 dLift=-71
+  P3-C             corner slow    n=210 gate=140 calls=140 ms=1753.5 trunc=5 stop=0 rep=6/6 ff=3/134 dSuccess=+7 dLift=-8
+support            corner cascade n=950 gate=460 calls=674 ms=1007.4 trunc=10 stop=0 rep=41/41 ff=9/419 dSuccess=+176 dLift=-139
+  Dev              corner cascade n=500 gate=200 calls=292 ms=836.0 trunc=3 stop=0 rep=17/17 ff=4/183 dSuccess=+78 dLift=-60
+  P2-C             corner cascade n=240 gate=120 calls=166 ms=884.0 trunc=2 stop=0 rep=18/18 ff=2/102 dSuccess=+91 dLift=-71
+  P3-C             corner cascade n=210 gate=140 calls=216 ms=1556.7 trunc=5 stop=0 rep=6/6 ff=3/134 dSuccess=+7 dLift=-8
+support            zoom   fast    n=950 gate=460 calls=460 ms=316.1 trunc=0 stop=0 rep=39/41 ff=121/419 dSuccess=[-380,+16] dLift=[+140,+536]
+  Dev              zoom   fast    n=500 gate=200 calls=200 ms=251.5 trunc=0 stop=0 rep=17/17 ff=55/183 dSuccess=[-160,-142] dLift=[+222,+240]
+  P2-C             zoom   fast    n=240 gate=120 calls=120 ms=328.1 trunc=0 stop=0 rep=17/18 ff=16/102 dSuccess=[+33,+63] dLift=[-12,+18]
+  P3-C             zoom   fast    n=210 gate=140 calls=140 ms=456.0 trunc=0 stop=0 rep=5/6 ff=50/134 dSuccess=[-253,+95] dLift=[-70,+278]
+support            zoom   slow    n=950 gate=460 calls=460 ms=1509.6 trunc=15 stop=0 rep=40/41 ff=6/419 dSuccess=+182 dLift=-152
+  Dev              zoom   slow    n=500 gate=200 calls=200 ms=1281.3 trunc=5 stop=0 rep=17/17 ff=4/183 dSuccess=+76 dLift=-60
+  P2-C             zoom   slow    n=240 gate=120 calls=120 ms=1313.3 trunc=1 stop=0 rep=18/18 ff=1/102 dSuccess=+94 dLift=-77
+  P3-C             zoom   slow    n=210 gate=140 calls=140 ms=2277.3 trunc=9 stop=0 rep=5/6 ff=1/134 dSuccess=+12 dLift=-15
+support            zoom   cascade n=950 gate=460 calls=620 ms=925.6 trunc=9 stop=0 rep=38/41 ff=6/419 dSuccess=+173 dLift=-141
+  Dev              zoom   cascade n=500 gate=200 calls=272 ms=805.0 trunc=3 stop=0 rep=17/17 ff=4/183 dSuccess=+76 dLift=-60
+  P2-C             zoom   cascade n=240 gate=120 calls=153 ms=741.3 trunc=1 stop=0 rep=17/18 ff=1/102 dSuccess=+90 dLift=-71
+  P3-C             zoom   cascade n=210 gate=140 calls=195 ms=1423.4 trunc=5 stop=0 rep=4/6 ff=1/134 dSuccess=+7 dLift=-10
+fixed post hoc     corner slow    n=950 gate=315 calls=315 ms=657.7 trunc=0 stop=0 rep=41/41 ff=0/274 dSuccess=+211 dLift=-192
+P2-C main          corner slow    n=200 gate=60 calls=60 ms=515.6 trunc=0 stop=0 rep=6/6 ff=0/54 dSuccess=+31 dLift=-36
+  strict pairs 24/36: +23 / -24
+P2-C + P3-C        corner slow    n=450 gate=139 calls=139 ms=601.5 trunc=0 stop=0 rep=21/24 ff=0/118 dSuccess=+105 dLift=-105
+  strict pairs 84/126: +69 / -67
+P2-C strict        corner slow    n=240 gate=82 calls=82 ms=589.3 trunc=0 stop=0 rep=16/18 ff=0/66 dSuccess=+89 dLift=-80
+  strict pairs 54/96: +53 / -42
+P3-C strict        corner slow    n=210 gate=57 calls=57 ms=615.4 trunc=0 stop=0 rep=5/6 ff=0/52 dSuccess=+16 dLift=-25
+  strict pairs 30/30: +16 / -25
+P4-C strict        corner slow    n=200 gate=60 calls=60 ms=477.7 trunc=0 stop=0 rep=6/6 ff=0/54 dSuccess=+35 dLift=-24
+  strict pairs 36/36: +35 / -24
+  errors by task [('7', 2), ('9', 4)]
+  orig 36 success/lift 0 24
+  flip 36 success/lift 35 0
+  exact scene CI [0.540742, 1.000000]
+edge + P4-C        corner slow    n=1150 gate=349 calls=349 ms=584.1 trunc=0 stop=0 rep=44/47 ff=0/305 dSuccess=+234 dLift=-213
+unseen             corner slow    n=650 gate=199 calls=199 ms=563.4 trunc=0 stop=0 rep=27/30 ff=0/172 dSuccess=+140 dLift=-129
+  strict pairs 120/162: +104 / -91
+
+P5 | within-task layout test
+('3', 'edge_or_close') n, triggers, errors 20 20 0
+('3', 'interior_sep') n, triggers, errors 20 0 2
+('5', 'edge_or_close') n, triggers, errors 20 20 0
+('5', 'interior_sep') n, triggers, errors 20 0 0
+('7', 'edge_or_close') n, triggers, errors 20 20 1
+('7', 'interior_sep') n, triggers, errors 20 0 8
+('9', 't9_rand_distractor') n, triggers, errors 40 40 20
+edge               corner slow    n=120 gate=60 calls=60 ms=889.9 trunc=0 stop=0 rep=1/11 ff=0/59 dSuccess=+5 dLift=-2
+fixed              corner slow    n=120 gate=80 calls=80 ms=1282.9 trunc=1 stop=0 rep=11/11 ff=1/69 dSuccess=+55 dLift=-38
+support            corner slow    n=120 gate=120 calls=120 ms=1898.6 trunc=1 stop=0 rep=11/11 ff=1/109 dSuccess=+55 dLift=-38
+  strict pairs 72/72: +55 / -38
+  random mean repairs, false flips, dSuccess, dLift [  5.612   0.462  28.214 -19.418] dSuccess central 95% of draws [10. 47.]
+  risk table [[1, 59], [10, 50]] Fisher two-sided 0.008385
+edge               corner slow    n=160 gate=100 calls=100 ms=1041.1 trunc=0 stop=0 rep=21/31 ff=0/79 dSuccess=+108 dLift=-84
+fixed              corner slow    n=160 gate=120 calls=120 ms=1335.9 trunc=1 stop=0 rep=31/31 ff=1/89 dSuccess=+158 dLift=-120
+support            corner slow    n=160 gate=160 calls=160 ms=1797.6 trunc=1 stop=0 rep=31/31 ff=1/129 dSuccess=+158 dLift=-120
+  strict pairs 192/192: +158 / -120
+  random mean repairs, false flips, dSuccess, dLift [ 19.269   0.615  98.249 -74.459] dSuccess central 95% of draws [ 72. 125.]
+  risk table [[21, 79], [10, 50]] Fisher two-sided 0.542507
+  orig 186 success/lift 0 120
+  flip 186 success/lift 162 0
+P5 false flips ['p5_T3_I09']
+  orig 6 success/lift 6 0
+  flip 6 success/lift 2 0
+
+Matched comparison excluding P4-C
+All errors, support errors 74 72
+edge               corner slow    n=1110 gate=389 calls=389 ms=669.2 trunc=0 stop=0 rep=59/72 ff=0/330 dSuccess=+307 dLift=-273
+fixed              corner slow    n=1110 gate=435 calls=435 ms=755.5 trunc=1 stop=0 rep=72/72 ff=1/363 dSuccess=+369 dLift=-312
+support            corner slow    n=1110 gate=620 calls=620 ms=1264.4 trunc=11 stop=0 rep=72/72 ff=10/548 dSuccess=+334 dLift=-259
+T5 extra reviews, errors, flips 185 0 ['T5_I01', 'T5_I05', 'T5_I15', 'T5_I29', 'p2m_T5_U03', 'p2m_T5_U06', 'p3n_T5_U04', 'p3n_T5_U21', 'p3n_T5_U40']
+T5 Dev             corner slow    n=50 gate=50 calls=50 ms=3717.8 trunc=3 stop=0 rep=NA ff=4/50 dSuccess=-16 dLift=+24
+T5 P2-C            corner slow    n=25 gate=25 calls=25 ms=3729.8 trunc=2 stop=0 rep=NA ff=2/25 dSuccess=-7 dLift=+12
+T5 P3-C            corner slow    n=70 gate=70 calls=70 ms=3027.8 trunc=5 stop=0 rep=NA ff=3/70 dSuccess=-12 dLift=+17
+T5 P5              corner slow    n=40 gate=40 calls=40 ms=1846.8 trunc=0 stop=0 rep=NA ff=0/40 dSuccess=+0 dLift=+0
+T5 total           corner slow    n=185 gate=185 calls=185 ms=3053.8 trunc=10 stop=0 rep=NA ff=9/185 dSuccess=-35 dLift=+53

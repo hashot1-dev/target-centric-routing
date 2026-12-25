@@ -1,0 +1,768 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="author" content="Ke Meng (孟轲)">
+<title>Target-Centric Visual Routing and Selective Identity Verification for Efficient Robot Manipulation</title>
+<style>
+@page {
+ size: A4; margin: 19mm 20mm 17mm;
+ @top-left {content: "ROBOT MANIPULATION    /    LIBERO";color:#287270;font: bold 8pt 'Liberation Sans';letter-spacing:1pt}
+ @top-right {content: "Target-Centric Visual Routing";font:9pt 'Liberation Sans';color:#566876}
+ @bottom-left {content:"EMPIRICAL STUDY";font:7.5pt 'Liberation Sans';color:#567080;letter-spacing:1.1pt}
+ @bottom-right {content:counter(page) "   /   " counter(pages);color:#165e60;font: bold 9pt 'Liberation Sans'}
+}
+body {margin:0;color:#162c3a;font:11pt/1.36 'Liberation Serif',serif;}
+section {break-before:page;border-top:1.5pt solid #18736e;padding-top:10pt}
+section:first-child {break-before:auto}
+h1,h2,h3,h4,th,td,figcaption,.labels,ol {font-family:'Liberation Sans',sans-serif}
+h1,h2,h3,h4 {break-after:avoid;line-height:1.15;margin:13pt 0 6pt;color:#12334a}
+section > :first-child {margin-top:0}
+.byline {color:#086965;font:600 12pt/1.35 "Liberation Sans","Noto Sans CJK SC",sans-serif}
+.byline span {display:block;color:#415969;font:normal 10pt/1.4 "Liberation Sans"}
+h1 {font-size:25pt;letter-spacing:-.55pt;max-width:97%}
+h2 {font-size:16pt;color:#086965}
+h3 {font-size:13pt}
+h4 {font-size:11pt;color:#116964}
+p {margin:0 0 7pt;orphans:2;widows:2}
+strong {color:#12384c}
+section:first-child h2:first-of-type + p {background:#eef7f6;padding:10pt 12pt;border-left:2pt solid #18736e}
+code {font:9pt 'Liberation Mono';color:#145f63}
+a {color:#09635f;text-underline-offset:2px}
+table {width:100%;border-collapse:collapse;break-inside:avoid;margin:8pt 0 10pt;font-size:9.2pt;line-height:1.22;font-variant-numeric:tabular-nums}
+td,th {text-align:left;padding:4.1pt 4pt;border-bottom:.55pt solid #cddcde}
+th {background:#15455a;color:#fff}
+tr:nth-child(even) {background:#eff5f6}
+img {display:block;max-width:100%;margin:9pt auto 4pt}
+p:has(img) {break-after:avoid}
+p:has(img)+p,figcaption {font:9pt/1.3 'Liberation Sans';color:#385568}
+figure {break-inside:avoid;margin:10pt 0}
+.frames,.labels {display:flex;justify-content:space-between}
+.view,.labels span {width:32%}
+@media print {.views {width:74%;margin:8pt auto} .views .view {height:114pt}}
+.view {height:154pt;background-image:url(../docs/assets/t3.png);background-repeat:no-repeat;background-size:100% 100%}
+.target {background-size:418.41% 418.41%;background-position:52.69% 76.22%}
+.other {background-size:416.67% 416.67%;background-position:0% 43.42%}
+.labels {margin:4pt 0 6pt;text-align:center;font-size:9pt;font-weight:bold;color:#126863}
+ol {font-size:9pt;line-height:1.23;padding-left:16pt;margin:7pt 0}
+li {margin-bottom:4pt}
+@media screen {
+ body {background:#e8eef0;font-size:17px}
+ section {max-width:760px;margin:14px auto;padding:clamp(14px,4vw,44px);background:white}
+ .view {height:auto;aspect-ratio:1}
+ table {display:block;overflow:auto;font-size:14px}
+ ol {font-size:14px}
+}
+</style></head><body><section><h1>Target-Centric Visual Routing and Selective Identity Verification for Efficient Robot Manipulation</h1>
+<p class="byline">Ke Meng (孟轲)<span>Independent Researcher, China</span><span>hashot1@gmail.com</span></p>
+<h2>Abstract</h2>
+<p>A robot that sees only a small image can retain manipulation detail by tracking the requested object. What happens when it tracks the wrong one? We compare a tracked target crop with a downsampled full view on ten LIBERO-Spatial tasks. Both policies receive a 48 × 48 main image, a wrist image and explicit geometry. Across ten training seeds and 400 evaluation scenes per seed, cropping raises success from 35.8% to 84.4% at equal visual convolution cost. The crop also concentrates failures. Across 500 scenes including 100 development scenes, 17 initial localization errors account for 143 of 147 distractor lifts. We test whether a second visual query can correct that choice before motion. Replacing bounding boxes with corner markers reduces incorrect switches from 19 to 4 among 183 correctly initialized scenes. Randomizing distractor positions within tasks exposes a limitation of the review rule. An edge-based trigger catches only 1 of 11 errors in a balanced test. Across 1,110 scenes, reviewing all support relations and reviewing three selected tasks both correct all 72 support errors. The task list yields 35 more successes across six policies, entirely by avoiding harmful reviews on a fourth task. These experiments show how the choice of visual evidence affects control and why verification should be evaluated by its downstream costs.</p>
+<h2>1  Introduction</h2>
+<p>Two identical bowls are visible. The instruction asks for the one on a cookie box. A wide view reveals the supporting object, but the controller needs enough pixels around the bowl rim to grasp it. A crop can preserve that detail even when the controller has a small input budget. If the initial choice is wrong, the tracker can faithfully follow the distractor through the entire motion.</p>
+<p>We study this trade-off in simulation on LIBERO [1]. A vision-language model (VLM) identifies the objects before motion. A tracker then supplies the controller with a local view. Separating these stages lets us change the image crop while holding the explicit coordinates fixed, or change the coordinates while holding the crop fixed. We measure both task completion and lifts of the other bowl, which can occur even on successful runs.</p>
+<p>We ask three questions. How much does routing improve control at a fixed visual budget? Which failures can a change of target repair? When does the cost of reviewing a correct choice outweigh the benefit of catching a mistake? We address the last question by changing distractor locations within each task and comparing review rules on the same scenes. We distinguish selection data from a later frozen evaluation and report where the rules disagree.</p>
+</section>
+<section><h2>2  Related work</h2>
+<p><strong>Choosing what the controller sees.</strong> End-to-end visuomotor learning connects image features to motor commands [2]. Spatial Transformer Networks learn how to sample an input within a network [3]. In robot manipulation, Seeker learns a task- and state-dependent visual readout from action supervision [4]. FoveaVLA predicts the interaction region for the next policy query and uses foveation in place of the wrist camera [5]. We retain the wrist view in both arms and train with simulator-projected boxes. This design lets us measure what is gained by spending the same number of main-view pixels on a tracked region. Our frozen-policy interventions also test how a misplaced crop competes with correct coordinates.</p>
+<p><strong>Language and spatial action.</strong> Transporter Networks rearrange visual features to predict spatial displacements [6]. CLIPort combines semantic and spatial pathways for language-conditioned manipulation [7]. PerAct predicts actions in a voxelized space [8], VIMA represents a task through interleaved visual and textual prompts [9], and VoxPoser maps language-derived constraints and affordances into 3D value maps [10]. Here the instruction determines which of two visually similar objects enters a 2D tracker. The controller can complete a task without resolving that relation itself. Switching its inputs tests dependence on the selected object, leaving general language understanding as a separate question.</p>
+<p><strong>Marking candidates and recovering from errors.</strong> Set-of-Mark prompting identifies image regions with visible labels [11]. Inner Monologue uses environmental feedback to update a robot’s plan [12]. DoReMi detects violations of plan constraints during execution [13]. We examine a decision before the first action. The verifier can choose between two candidates in the same image. A full rectangle can cover the contact area that distinguishes one support relation from another. We vary the overlay at fixed resolution, then compare the effects of reviewing different subsets of scenes with the same verifier.</p>
+<p><strong>Benchmark shortcuts.</strong> LIBERO-Plus tests sensitivity to changes including object layout, viewpoint and robot initialization [14]. Higham et al. examine how perturbations affect execution even when a trajectory succeeds [15]. We use two complementary checks. We count distractor lifts separately from success and test whether a geometric trigger still identifies risky scenes when each task contains both edge and interior layouts. The latter control matters because a rule that reads no task IDs can still make exactly the same decisions as a fixed task list.</p>
+<h2>3  Method</h2>
+<p><img src="architecture.svg" alt="System architecture. A first-frame localization initializes the tracker." /></p>
+<p><strong>System overview.</strong> Before motion, a VLM identifies the target and may receive a second query. The optional review occurs between role assignment and tracker initialization. Once control begins, the tracker and policy receive fresh observations every four actions.</p>
+</section>
+<section><h3>3.1  From an instruction to a tracked window</h3>
+<p>Given the instruction and a 512 × 512 agent-view frame, the VLM (service identifier <code>qwen4-35b-a3b</code>) returns boxes for the requested bowl, the other bowl and the destination plate. We cache one assignment per scene across policies. The verifier can exchange the two bowl roles before execution. Neither step receives simulator object labels.</p>
+<figure class="views">
+<div class="frames"><div class="view full"></div><div class="view target"></div><div class="view other"></div></div>
+<div class="labels"><span>Full main view</span><span>Target window</span><span>Distractor window</span></div>
+<figcaption>In T3, initial state 20, the instruction specifies the bowl on the cookie box. The windows illustrate alternative assignments on the localization frame. Control uses the 128-pixel camera stream.</figcaption></figure>
+<p>Before grasp, a learned box predictor and local normalized cross-correlation against the initial template track the target. While holding an object, the tracker uses calibrated end-effector projection. For normalized box width <em>w</em> and height <em>h</em>, the square window spans <code>max(16, 128 × (max(w, h) + 0.08))</code> pixels. We round and clamp the window, then resize it and the full wrist image separately to 48 × 48. The high-resolution baseline retains both 128 × 128 views.</p>
+<h3>3.2  Policy and evaluation</h3>
+<p>A pretrained ResNet-18 [16] with spatial softmax encodes each view. The policy also receives proprioception, the previous action chunk and optionally eight Gaze features describing target geometry, destination center, holding and visibility. Removing Gaze leaves the tracker active. Each prediction comprises four seven-dimensional actions.</p>
+<p>We train on 500 demonstrations with jittered simulator projections for 6,000 AdamW updates (batch 32, cosine schedule from 3 × 10⁻⁴ to 2 × 10⁻⁵). The main arms use the same data stream per seed (initialized with 7100 + seed). Losses cover imitation, feature change, zero-action state prediction, SADL/SIGReg regularization and next-box prediction. We ablate state prediction in §4.4. Rollouts end at success or 300 control steps. A distractor lift means the other bowl rose more than 3.8 cm above its initial height, including incidental contact.</p>
+<p><strong>Evaluation sets.</strong> The policy comparison in §4 holds out 400 of 500 built-in scenes. The subsequent failure analysis uses all 500, including those 400. In §5 we treat all 500 as development data for verifier selection. Additional samples serve different purposes.</p>
+<table>
+<thead>
+<tr>
+<th>Analysis</th>
+<th style="text-align:right">Scenes</th>
+<th>Role</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P4-A</td>
+<td style="text-align:right">950</td>
+<td>500 development, 240 P2-C and 210 P3-C for selection</td>
+</tr>
+<tr>
+<td>P4-C</td>
+<td style="text-align:right">200</td>
+<td>Frozen edge rule only</td>
+</tr>
+<tr>
+<td>P5</td>
+<td style="text-align:right">160</td>
+<td>Within-task layout changes and a T9 stress set</td>
+</tr>
+<tr>
+<td>Matched gates</td>
+<td style="text-align:right">1,110</td>
+<td>P4-A plus P5, with all three gates observable</td>
+</tr>
+</tbody>
+</table>
+</section>
+<section><h3>3.3  Deciding when to verify</h3>
+<p>The VLM first nominates bowl A and supplies an alternative B. A gate decides whether to query the same model about their identities. For the support rule, we lowercase the English instruction, take the text before “and place” and check for the separate word “on”. Restricting the test to this clause excludes references to placing an object on the plate.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>What triggers a query</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PureSupport</td>
+<td>The pick clause contains “on”. This covers tasks T3, T5, T7 and T9.</td>
+</tr>
+<tr>
+<td>OnSymEdge</td>
+<td>The support test passes and either center is within 0.14 of a horizontal image boundary or the centers are less than 0.16 apart in Euclidean distance. Coordinates are normalized.</td>
+</tr>
+<tr>
+<td>FixedTask</td>
+<td>The task ID is T3, T7 or T9. We identified this list after inspecting natural layouts and fixed it before P5.</td>
+</tr>
+<tr>
+<td>Random</td>
+<td>Draw as many scenes as OnSymEdge selects, uniformly without replacement. Repeat 1,000 times per P5 cohort.</td>
+</tr>
+</tbody>
+</table>
+<p>An exploratory comparator, <code>EXP_Combined</code>, triggers if A’s center lies inside the placement box. It also triggers if the pick clause contains “on”, “atop” or “upon” and either A lies within one box width of an image side or the centers differ vertically by at most half the mean box height.</p>
+<h3>3.4  Verifying a candidate and scoring its consequences</h3>
+<p>We mark A in green and B in cyan. The model chooses A, B or uncertain from the instruction and annotated image. The corner treatment uses two L-shaped marks above each bowl. Zoom conditions append two 256 × 256 crops and adjust the layout description in the prompt. The task question stays fixed. The main comparison uses temperature zero and a 768-token completion limit. The fast mode disables reasoning. The slow mode enables it. The cascade requests a slow decision only after a proposed switch or uncertainty and switches only on slow confirmation.</p>
+<p><strong>Scene scores.</strong> A box is correct when its center lies closer to the projected target than to the other bowl and within 0.095 normalized units of the target. Simulator projections serve for evaluation. We count a repair only if a wrong A switches to a correct B. A false flip is a switch away from a correct A. Its denominator includes only reviewed, initially correct scenes. The repair denominator includes all initial errors in the stated scope, even if skipped. We report truncations separately and retain A on parse failure.</p>
+<p><strong>Control scores.</strong> We pair original and alternate runs by scene and policy seed (42-47, trained without the auxiliary state-prediction loss). For each switch, we subtract the original outcome from the alternate outcome. An unchanged decision contributes zero. A single-stage refusal counts as no success and no lift. We sum changes in successes and lifts over seeds. One VLM decision is shared across six policies, so a repair counts once. A net gain of six successes can come from one scene. We use observed replays for changed decisions and do not extrapolate absolute success rates for partially replayed cohorts.</p>
+</section>
+<section><h2>4  Performance and sensitivity to target selection</h2>
+<h3>4.1  Matched visual budget on LIBERO-Spatial (10 seeds)</h3>
+<p>Each training seed (<code>42-51</code>) is evaluated on the same <strong>400 new initial states</strong> (<code>init[10..49]</code> across ten familiar tasks), yielding 4,000 rollouts per arm. States <code>0-9</code> were used during earlier development.</p>
+<table>
+<thead>
+<tr>
+<th>Main view</th>
+<th>Explicit Gaze</th>
+<th style="text-align:right">Visual MACs</th>
+<th style="text-align:right">New-state successes</th>
+<th style="text-align:right">Mean ± SD across seeds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Full, 48 × 48</td>
+<td>Yes</td>
+<td style="text-align:right">129.25 M</td>
+<td style="text-align:right">1,432 / 4,000</td>
+<td style="text-align:right">35.8% ± 10.3%</td>
+</tr>
+<tr>
+<td>Target crop, 48 × 48</td>
+<td>No</td>
+<td style="text-align:right">129.25 M</td>
+<td style="text-align:right">3,208 / 4,000</td>
+<td style="text-align:right">80.2% ± 9.0%</td>
+</tr>
+<tr>
+<td>Target crop, 48 × 48</td>
+<td>Yes</td>
+<td style="text-align:right">129.25 M</td>
+<td style="text-align:right">3,375 / 4,000</td>
+<td style="text-align:right"><strong>84.4% ± 4.6%</strong></td>
+</tr>
+</tbody>
+</table>
+<p><img src="fig1_10seed_sr.png" alt="Success rate for each policy by seed" /></p>
+<p><strong>Figure 1.</strong> At matched 48 × 48 resolution and Gaze, the tracked target crop outperforms the full view on all ten training seeds and all ten tasks averaged over seeds.</p>
+<p><strong>Paired statistics.</strong> We pair training seeds and apply Holm correction to the two paired <em>t</em> tests for crop versus full view and Gaze versus no Gaze. Across all ten seeds, <code>Crop48 + Gaze</code> beats <code>Global48 + Gaze</code> by <strong>+48.58 percentage points (pp)</strong> (95% paired <em>t</em> CI <code>[40.72, 56.43]</code> pp, <em>t</em>(9) = 13.99, Holm-adjusted <em>p</em> &lt; 10⁻⁶, exact two-sided sign-flip <em>p</em> = 0.00195, 10/10 seeds positive). On the seven newly added seeds (<code>45-51</code>) alone, the gain is <strong>+43.39 pp</strong> (7/7 positive, sign-flip <em>p</em> = 0.0156). Per-task gains span +8.0 pp on T2 (table center, 369 vs. 337 / 400) to +78.0 pp on T8 (next to plate, 350 vs. 38 / 400). Extending the horizon from 300 to 600 steps in a seed-42 replay on 100 scenes (<code>init[10..19]</code>) changed full-view success only from 25% to 28% at 128 × 128 and left 48 × 48 full-view (26%) and crop + Gaze (89%) unchanged.</p>
+<p><strong>Policy compute and latency.</strong> Counting convolution and linear layers, the 128 × 128 full-view policy uses <strong>1.848 GFLOPs</strong> per forward pass (<strong>919.08 M</strong> vision MACs), which is <strong>6.89×</strong> the <strong>0.268 GFLOPs</strong> (<strong>129.25 M</strong> vision MACs) of either 48 × 48 policy. A four-thread CPU microbenchmark measured 6.39 ms versus 2.32 ms per forward (156 vs. 430 Hz), excluding VLM localization (mean 1.73 s once at <code>t = 0</code>), tracking, and simulation. On 278 jointly successful rollouts across seeds 42-44, the crop policy took a median of 8 additional steps relative to 128 × 128, so compute savings should not be equated with faster episode completion.</p>
+</section>
+<section><h3>4.2  Redirecting a frozen policy</h3>
+<p>We freeze the seed-42 <code>Crop48 + Gaze</code> policy and independently vary the crop and Gaze box sources across six conditions on the 483 target-correct scenes (maximum distractor localization error 0.03698). The same scenes qualify at cutoffs from 0.04 to 0.10.</p>
+<table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>Crop source</th>
+<th>Gaze source</th>
+<th style="text-align:right">Success (/483)</th>
+<th style="text-align:right">Distractor lifts (/483)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>Target</td>
+<td>Target</td>
+<td style="text-align:right"><strong>443 (91.7%)</strong></td>
+<td style="text-align:right">0 (0.0%)</td>
+</tr>
+<tr>
+<td>B</td>
+<td>Distractor</td>
+<td>Target</td>
+<td style="text-align:right">32 (6.6%)</td>
+<td style="text-align:right">210 (43.5%)</td>
+</tr>
+<tr>
+<td>C</td>
+<td>Target</td>
+<td>Distractor</td>
+<td style="text-align:right">368 (76.2%)</td>
+<td style="text-align:right">3 (0.6%)</td>
+</tr>
+<tr>
+<td>D</td>
+<td>Distractor</td>
+<td>Distractor</td>
+<td style="text-align:right">10 (2.1%)</td>
+<td style="text-align:right">341 (70.6%)</td>
+</tr>
+<tr>
+<td>E</td>
+<td>Random per scene</td>
+<td>Target</td>
+<td style="text-align:right">38 (7.9%)</td>
+<td style="text-align:right">12 (2.5%)</td>
+</tr>
+<tr>
+<td>F</td>
+<td>Image center</td>
+<td>Target</td>
+<td style="text-align:right">44 (9.1%)</td>
+<td style="text-align:right">0 (0.0%)</td>
+</tr>
+</tbody>
+</table>
+<p>With Gaze fixed on the target, redirecting the crop to the distractor reduces success by <strong>85.09 pp</strong> (<code>A − B</code>) and raises distractor lifts from 0.0% to 43.5%. Redirecting Gaze while keeping the target crop reduces success by <strong>15.53 pp</strong> (<code>A − C</code>) with 0.6% lifts. The interaction <code>(A − B) − (C − D) = +10.97 pp</code> has a scene bootstrap 95% CI of <code>[5.80, 16.15]</code> pp, but varies widely across tasks (<code>−44.0</code> to <code>+68.1</code> pp, task-clustered CI <code>[−6.31, 28.12]</code> pp) and remains exploratory. In random-crop condition E, 20/39 (51.3%) scenes with the initial target inside the window succeed versus 18/444 (4.1%) outside. In image-center F, all 44 successes occur among the 50 inside scenes (all T2).</p>
+<h3>4.3  Retraining with alternative crop centers</h3>
+<p><img src="fig2_ablation.png" alt="Success rates under different center rules and frozen interventions" /></p>
+<p><strong>Figure 2.</strong> <strong>(a) Retraining without Gaze</strong> under four center rules (3 seeds, 1,200 new-state runs per rule). <strong>(b) Frozen-policy interventions</strong> on one seed-42 Gaze checkpoint (483 scenes per condition, §4.2). Compare bars within each panel only.</p>
+<p>Retraining on target-centered crops yielded 972 successes in 1,200 runs (81.0%). Distractor-centered crops still allowed 654 successes (54.5%), compared with 270 (22.5%) for random crops and 262 (21.8%) for fixed central crops. The distractor view may preserve useful context. Switching an already trained policy to that view is a different intervention.</p>
+</section>
+<section><h3>4.4  Auxiliary inputs and learning objectives</h3>
+<p><strong>Explicit geometry.</strong> Adding Gaze to the crop improved mean success by 4.18 pp across ten seeds (paired 95% CI −0.52 to 8.87, Holm-adjusted <em>p</em> = 0.075, sign-flip <em>p</em> = 0.049). Seven seeds improved. On the seven new seeds the gain was 3.14 pp (sign-flip <em>p</em> = 0.391). The independent benefit remains uncertain.</p>
+<p><strong>State prediction.</strong> On seeds 42-47, success averaged 85.67% with the auxiliary prediction loss and 86.75% without it (difference −1.08 pp, 95% CI −8.14 to 5.97, <em>p</em> = 0.709). We use the six policies without this loss for the verification study.</p>
+<p><strong>LIBERO-Object.</strong> In a separate 2 × 2 training comparison (three seeds, 1,200 runs per cell), changing the holding detector raised success from 79.5% and 82.1% to 87.6% and 89.8% across two jitter settings. The average gain was 7.88 pp, although seed 43 lost 11.13 pp.</p>
+<h3>4.5  Error concentration and simulator-assisted recovery</h3>
+<p>Including development states (<code>500</code> scenes × <code>10</code> seeds = <code>5,000</code> runs/arm), localization is correct on <code>483/500 (96.6%)</code> scenes and wrong on <strong>17 unique scenes</strong> (3 T3, 5 T7, 9 T9).</p>
+<table>
+<thead>
+<tr>
+<th>Policy (10 seeds, all 500 scenes)</th>
+<th>Localization</th>
+<th style="text-align:right">Runs</th>
+<th style="text-align:right">Successes</th>
+<th style="text-align:right">Failures</th>
+<th style="text-align:right">Distractor lifts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>Crop48 + Gaze</code></td>
+<td>Correct</td>
+<td style="text-align:right">4,830</td>
+<td style="text-align:right">4,248 (87.95%)</td>
+<td style="text-align:right">582</td>
+<td style="text-align:right">4 (0.08%)</td>
+</tr>
+<tr>
+<td></td>
+<td>Incorrect</td>
+<td style="text-align:right">170</td>
+<td style="text-align:right">0 (0.00%)</td>
+<td style="text-align:right">170</td>
+<td style="text-align:right">143 (84.12%)</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>All</strong></td>
+<td style="text-align:right"><strong>5,000</strong></td>
+<td style="text-align:right"><strong>4,248 (84.96%)</strong></td>
+<td style="text-align:right"><strong>752</strong></td>
+<td style="text-align:right"><strong>147 (2.94%)</strong></td>
+</tr>
+<tr>
+<td><code>Global48 + Gaze</code></td>
+<td>Correct</td>
+<td style="text-align:right">4,830</td>
+<td style="text-align:right">1,773 (36.71%)</td>
+<td style="text-align:right">3,057</td>
+<td style="text-align:right">106 (2.19%)</td>
+</tr>
+<tr>
+<td></td>
+<td>Incorrect</td>
+<td style="text-align:right">170</td>
+<td style="text-align:right">20 (11.76%)</td>
+<td style="text-align:right">150</td>
+<td style="text-align:right">38 (22.35%)</td>
+</tr>
+<tr>
+<td></td>
+<td><strong>All</strong></td>
+<td style="text-align:right"><strong>5,000</strong></td>
+<td style="text-align:right"><strong>1,793 (35.86%)</strong></td>
+<td style="text-align:right"><strong>3,207</strong></td>
+<td style="text-align:right"><strong>144 (2.88%)</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Both policies lifted distractors at similar overall rates. For the crop, <strong>143 of 147 lifts (97.3%)</strong> occurred on the 17 initial errors. A separate historical evaluation of the six policies without auxiliary state prediction recorded 2,622 successes and 91 lifts over 3,000 runs. Those same scenes accounted for 84 lifts. All seven remaining lifts coincided with success in two T4 drawer scenes.</p>
+<p><strong>Assisted swaps.</strong> We replayed the 17 errors on six seeds and selected the alternate VLM box using simulator labels. Success rose from 0/102 to 94/102 (92.16 pp, scene bootstrap 95% CI 88.24 to 96.08). Lifts fell from 86 to zero. Swapping centers alone gave 93 successes and zero lifts. Replay can differ from historical data. Reversing the order in a 29-scene check changed three success outcomes and one lift outcome.</p>
+<p><strong>Drawer collisions.</strong> We reproduced six of seven T4 lifts. In each, the gripper exterior brushed the bowl above the drawer. In a separate 624-episode test, a lateral guard using predicted boxes and calibrated gripper position reduced lifts on the collision cases from 6/12 to 0/12. Success fell from 12/12 to 11/12. On new T4 scenes, successes were 117/120 with the guard and 116/120 without, with no lifts in either arm.</p>
+</section>
+<section><h2>5  Verifying identity before motion</h2>
+<h3>5.1  Separating a failed request from a wrong decision</h3>
+<p>Our original verifier reviewed 173 of 500 scenes. It covered eight of 17 initial errors and kept the initial candidate every time. The original logs omitted response bodies. In a controlled rerun, all 1,000 calls at limits of 16 or 32 completion tokens ended at the length limit with no answer text. The reasoning tokens had consumed the entire budget. The old parser treated empty text as a vote to keep A. The rerun reproduces the failure mode, although it cannot recover the original responses.</p>
+<p>With reasoning disabled, the verifier repaired 15 of 17 errors, yet reviewing every scene produced 60 false flips in the first run and 63 in each of two repeats. The first run affected T3 and T5 exclusively. The 32-token repeat also affected one T0 scene. In the first run, correcting 15 scenes added 84 successes, while switching away from 60 correct choices lost 295. Counting nine refusals cost another 43 successes. The net loss was 254. Thus an apparently high repair rate can coexist with worse control.</p>
+<h3>5.2  Does the marker obscure the evidence?</h3>
+<p>We compared five overlays on the same 200 development scenes involving support relations. The image, task question, model and reasoning budget were held fixed within each resolution. In the table, “boxed” in the zoom column means that the close-ups also contain the rectangles.</p>
+<table>
+<thead>
+<tr>
+<th>Global mark</th>
+<th>Zoom</th>
+<th style="text-align:right">Repairs /17</th>
+<th style="text-align:right">False flips /183</th>
+<th style="text-align:right">Truncated</th>
+<th style="text-align:right">ms/query</th>
+<th style="text-align:right">Tokens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Box</td>
+<td>None</td>
+<td style="text-align:right">16</td>
+<td style="text-align:right">19</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">2,430</td>
+<td style="text-align:right">196.1</td>
+</tr>
+<tr>
+<td>Corner</td>
+<td>None</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">2,457</td>
+<td style="text-align:right">174.2</td>
+</tr>
+<tr>
+<td>Box</td>
+<td>Boxed</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">46</td>
+<td style="text-align:right">24</td>
+<td style="text-align:right">4,227</td>
+<td style="text-align:right">324.0</td>
+</tr>
+<tr>
+<td>Box</td>
+<td>Clean</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">3,525</td>
+<td style="text-align:right">262.3</td>
+</tr>
+<tr>
+<td>Corner</td>
+<td>Clean</td>
+<td style="text-align:right">17</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">3,203</td>
+<td style="text-align:right">248.7</td>
+</tr>
+</tbody>
+</table>
+<p><strong>At 512 × 512</strong>, replacing the rectangles with corner marks reduced false flips by 78.9% (19 to 4). <strong>At 768 × 512</strong>, holding global rectangles fixed, boxing the close-ups raised false flips from 10 to 46 (4.6×). The 11.5× ratio between 46 and 4 changes both panels. The results are consistent with rectangles obscuring the contact region. Other changes in marker salience could contribute.</p>
+<h3>5.3  Which failures survive layout changes?</h3>
+<p>An earlier depth-aligned rule repaired five of nine errors in 200 new scenes and none of six errors after cross-depth perturbations. We corrected a robot-base spawn artifact found in that pilot before collecting P2-C. In P2-C, all 18 errors involved T7 or T9. We added P3-C to examine T0, T3 and T5. It yielded six T3 and two T0 errors. The corner verifier repaired all six T3 errors when queried, compared with five for clean zoom. We used both cohorts to select a gate.</p>
+</section>
+<section><h3>5.4  Selection on 950 scenes (P4-A)</h3>
+<p>The selection set combines 500 development scenes, 240 P2-C scenes (200 new and 40 stress cases) and 210 P3-C scenes (150 natural and 60 hard). Of 43 localization errors, 41 involved support relations. The two T0 errors fall outside both gates. Each row reuses recorded verifier decisions and controller outcomes. Latency is the mean additional verification time per scene, including zero for skipped scenes. We exclude initial localization and use the sum of both queries for escalated cases.</p>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>View and mode</th>
+<th style="text-align:right">Repairs /41</th>
+<th style="text-align:right">False flips</th>
+<th style="text-align:right">Trunc.</th>
+<th style="text-align:right">ms</th>
+<th style="text-align:right">Δ success</th>
+<th style="text-align:right">Δ lifts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Edge</td>
+<td>Corner fast</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">46/251</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">195</td>
+<td style="text-align:right">[−102, +48]</td>
+<td style="text-align:right">[−82, +68]</td>
+</tr>
+<tr>
+<td>Edge</td>
+<td>Corner slow</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">0/251</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">607</td>
+<td style="text-align:right">+199</td>
+<td style="text-align:right">−189</td>
+</tr>
+<tr>
+<td>Edge</td>
+<td>Corner cascade</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">0/251</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">421</td>
+<td style="text-align:right">+199</td>
+<td style="text-align:right">−189</td>
+</tr>
+<tr>
+<td>Edge</td>
+<td>Zoom fast</td>
+<td style="text-align:right">36</td>
+<td style="text-align:right">26/251</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">199</td>
+<td style="text-align:right">[+41, +149]</td>
+<td style="text-align:right">[−135, −27]</td>
+</tr>
+<tr>
+<td>Edge</td>
+<td>Zoom slow</td>
+<td style="text-align:right">37</td>
+<td style="text-align:right">1/251</td>
+<td style="text-align:right">8</td>
+<td style="text-align:right">890</td>
+<td style="text-align:right">+190</td>
+<td style="text-align:right">−179</td>
+</tr>
+<tr>
+<td>Edge</td>
+<td>Zoom cascade</td>
+<td style="text-align:right">35</td>
+<td style="text-align:right">1/251</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">416</td>
+<td style="text-align:right">+181</td>
+<td style="text-align:right">−168</td>
+</tr>
+<tr>
+<td>Support</td>
+<td>Corner fast</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">167/419</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">308</td>
+<td style="text-align:right">[−644, −116]</td>
+<td style="text-align:right">[+258, +786]</td>
+</tr>
+<tr>
+<td>Support</td>
+<td>Corner slow</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">9/419</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">1,175</td>
+<td style="text-align:right">+176</td>
+<td style="text-align:right">−139</td>
+</tr>
+<tr>
+<td>Support</td>
+<td>Corner cascade</td>
+<td style="text-align:right">41</td>
+<td style="text-align:right">9/419</td>
+<td style="text-align:right">10</td>
+<td style="text-align:right">1,007</td>
+<td style="text-align:right">+176</td>
+<td style="text-align:right">−139</td>
+</tr>
+<tr>
+<td>Support</td>
+<td>Zoom fast</td>
+<td style="text-align:right">39</td>
+<td style="text-align:right">121/419</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">316</td>
+<td style="text-align:right">[−380, +16]</td>
+<td style="text-align:right">[+140, +536]</td>
+</tr>
+<tr>
+<td>Support</td>
+<td>Zoom slow</td>
+<td style="text-align:right">40</td>
+<td style="text-align:right">6/419</td>
+<td style="text-align:right">15</td>
+<td style="text-align:right">1,510</td>
+<td style="text-align:right">+182</td>
+<td style="text-align:right">−152</td>
+</tr>
+<tr>
+<td>Support</td>
+<td>Zoom cascade</td>
+<td style="text-align:right">38</td>
+<td style="text-align:right">6/419</td>
+<td style="text-align:right">9</td>
+<td style="text-align:right">926</td>
+<td style="text-align:right">+173</td>
+<td style="text-align:right">−141</td>
+</tr>
+</tbody>
+</table>
+<p>Edge denotes OnSymEdge (289 queries before escalation). Support denotes PureSupport (460). Zoom combines corner marks with clean crops. Brackets are worst-case bounds for missing paired outcomes. Each missing binary outcome may be zero or one. Truncations count slow calls.</p>
+<p>With corners, the cascade and direct slow mode selected identical switches. The cascade reduced mean delay at the cost of 379 total calls versus 289. With zoom, the fast stage missed two repairs. We selected the direct corner verifier with OnSymEdge to avoid an extra decision stage. P2-C and P3-C contributed 126 changed pairs. Requiring matching settled-state and first-frame hashes retained 84 pairs and yielded 69 additional successes and 67 fewer lifts.</p>
+<h3>5.5  Independent check of the frozen edge rule (P4-C)</h3>
+<p>We evaluated the selected rule on 200 further scenes, 20 per task. Initial state hashes did not overlap the built-in, P1-D, P2-C or P3-C sets. A rerun rewrote the configuration file, so we describe this as a frozen evaluation. The gate reviewed 60 scenes, fixed <strong>6/6</strong> errors (two T7 and four T9, exact binomial 95% interval 54.1% to 100%) and changed none of 54 correct choices. No response truncated. Verification added 478 ms per scene on average.</p>
+<p>The six changes yielded 36 paired runs with matching hashes. Successes rose from 0 to 35 and distractor lifts fell from 24 to 0. Across the 1,150 selection and validation scenes, the rule repaired 44 of 47 support errors and 44 of 49 total errors. It produced 0/305 false flips, 234 additional successes and 213 fewer lifts. P4-C queried only this gate, so it cannot evaluate alternatives that would have reviewed additional scenes.</p>
+</section>
+<section><h3>5.6  Randomizing layouts within each task (P5)</h3>
+<p><strong>A hidden task list.</strong> In 1,050 natural scenes (500 development, 200 P2-C, 150 P3-C and 200 P4-C), OnSymEdge always triggered on T3, T7 and T9 and never on any other task. We therefore constructed a task-list diagnostic after observing the natural layouts. On the 950 selection scenes this list repaired 41/41 support errors with no false flips in 274 reviewed correct scenes. The extra 26 queries over the edge rule added 12 successes and prevented three lifts.</p>
+<p><strong>Design.</strong> We fixed the three rules and the same corner verifier before P5. For each of T3, T5 and T7, we generated 20 scenes with an edge or nearby distractor and 20 with a separated interior distractor. We used simulator geometry to construct these strata and randomized the distractor location within each. The edge rule saw only predicted boxes and the instruction. T9 has a fixed cabinet near the image edge, so its 40 randomized distractor scenes enter the extended cohort only. Every P5 instruction describes a support relation. PureSupport therefore reviews every scene here.</p>
+<table>
+<thead>
+<tr>
+<th>Cohort</th>
+<th>Rule</th>
+<th style="text-align:right">Queries</th>
+<th style="text-align:right">Repairs</th>
+<th style="text-align:right">False flips</th>
+<th style="text-align:right">ms</th>
+<th style="text-align:right">Δ success</th>
+<th style="text-align:right">Δ lifts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Balanced 120</td>
+<td>OnSymEdge</td>
+<td style="text-align:right">60</td>
+<td style="text-align:right">1/11</td>
+<td style="text-align:right">0/59</td>
+<td style="text-align:right">890</td>
+<td style="text-align:right">+5</td>
+<td style="text-align:right">−2</td>
+</tr>
+<tr>
+<td></td>
+<td>Random</td>
+<td style="text-align:right">60</td>
+<td style="text-align:right">5.61/11</td>
+<td style="text-align:right">0.46 events</td>
+<td style="text-align:right">n/a</td>
+<td style="text-align:right">+28.2</td>
+<td style="text-align:right">−19.4</td>
+</tr>
+<tr>
+<td></td>
+<td>FixedTask</td>
+<td style="text-align:right">80</td>
+<td style="text-align:right">11/11</td>
+<td style="text-align:right">1/69</td>
+<td style="text-align:right">1,283</td>
+<td style="text-align:right">+55</td>
+<td style="text-align:right">−38</td>
+</tr>
+<tr>
+<td></td>
+<td>PureSupport</td>
+<td style="text-align:right">120</td>
+<td style="text-align:right">11/11</td>
+<td style="text-align:right">1/109</td>
+<td style="text-align:right">1,899</td>
+<td style="text-align:right">+55</td>
+<td style="text-align:right">−38</td>
+</tr>
+<tr>
+<td>All 160</td>
+<td>OnSymEdge</td>
+<td style="text-align:right">100</td>
+<td style="text-align:right">21/31</td>
+<td style="text-align:right">0/79</td>
+<td style="text-align:right">1,041</td>
+<td style="text-align:right">+108</td>
+<td style="text-align:right">−84</td>
+</tr>
+<tr>
+<td></td>
+<td>Random</td>
+<td style="text-align:right">100</td>
+<td style="text-align:right">19.27/31</td>
+<td style="text-align:right">0.61 events</td>
+<td style="text-align:right">n/a</td>
+<td style="text-align:right">+98.2</td>
+<td style="text-align:right">−74.5</td>
+</tr>
+<tr>
+<td></td>
+<td>FixedTask</td>
+<td style="text-align:right">120</td>
+<td style="text-align:right">31/31</td>
+<td style="text-align:right">1/89</td>
+<td style="text-align:right">1,336</td>
+<td style="text-align:right">+158</td>
+<td style="text-align:right">−120</td>
+</tr>
+<tr>
+<td></td>
+<td>PureSupport</td>
+<td style="text-align:right">160</td>
+<td style="text-align:right">31/31</td>
+<td style="text-align:right">1/129</td>
+<td style="text-align:right">1,798</td>
+<td style="text-align:right">+158</td>
+<td style="text-align:right">−120</td>
+</tr>
+</tbody>
+</table>
+<p><strong>When geometry misses errors.</strong> In the balanced cohort, 1/60 reviewed scenes and 10/60 skipped scenes were initially wrong (two-sided Fisher test, <em>p</em> = 0.0084). Eight skipped errors came from T7. The edge rule gained five successes, below the central 95% range of gains from 1,000 random draws with the same query count (10 to 47). Adding T9 placed 20 more errors in the reviewed group and changed the association (<em>p</em> = 0.543). The random rows report means. Matching query counts does not ensure identical latency.</p>
+<p><strong>What changed in control.</strong> Both broader rules corrected all 31 errors, including 20 on T9. They made one false flip on T3 and had one truncated response. Across the 31 repairs, successes rose from 0 to 162 in 186 paired runs and lifts fell from 120 to 0. The false flip reduced successes from six to two. This gives a net gain of <strong>158 successes</strong> and <strong>120 fewer lifts</strong>. All 192 pairs matched on both hashes. The 384 executed episodes cover the 32 changed scenes. These counts measure the change attributable to verification.</p>
+</section>
+<section><h3>5.7  What did reviewing the fourth task cost?</h3>
+<p>We compared all three rules on the <strong>same 1,110 scenes</strong> from development, P2-C, P3-C and P5. P4-C is excluded because no reviewer outputs exist for its skipped scenes. All rules use the same single-stage corner verifier and six frozen policies. The comparison pools natural and deliberately difficult layouts. Its counts describe this mixture, with no assumed deployment frequencies.</p>
+<table>
+<thead>
+<tr>
+<th>Rule</th>
+<th style="text-align:right">Queries</th>
+<th style="text-align:right">Repairs /72</th>
+<th style="text-align:right">False flips</th>
+<th style="text-align:right">Trunc.</th>
+<th style="text-align:right">ms/scene</th>
+<th style="text-align:right">Δ success</th>
+<th style="text-align:right">Δ lifts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OnSymEdge</td>
+<td style="text-align:right">389</td>
+<td style="text-align:right">59</td>
+<td style="text-align:right">0/330</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">669</td>
+<td style="text-align:right">+307</td>
+<td style="text-align:right">−273</td>
+</tr>
+<tr>
+<td>FixedTask</td>
+<td style="text-align:right">435</td>
+<td style="text-align:right">72</td>
+<td style="text-align:right">1/363</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">756</td>
+<td style="text-align:right"><strong>+369</strong></td>
+<td style="text-align:right"><strong>−312</strong></td>
+</tr>
+<tr>
+<td>PureSupport</td>
+<td style="text-align:right">620</td>
+<td style="text-align:right">72</td>
+<td style="text-align:right">10/548</td>
+<td style="text-align:right">11</td>
+<td style="text-align:right">1,264</td>
+<td style="text-align:right">+334</td>
+<td style="text-align:right">−259</td>
+</tr>
+</tbody>
+</table>
+<p>There were 74 initial errors in total, including two non-support errors on T0. Both broader rules repaired the same 72 support errors. The fixed list yielded <strong>35 more successes and 53 fewer distractor lifts</strong>, using 185 fewer queries. All of the difference came from T5, the bowl on a ramekin. Every T5 initial choice was correct. They cost an extra 509 ms per scene averaged over the common set.</p>
+<table>
+<thead>
+<tr>
+<th>Extra T5 reviews</th>
+<th style="text-align:right">Correct at start</th>
+<th style="text-align:right">False flips</th>
+<th style="text-align:right">Δ success</th>
+<th style="text-align:right">Δ lifts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Development</td>
+<td style="text-align:right">50/50</td>
+<td style="text-align:right">4</td>
+<td style="text-align:right">−16</td>
+<td style="text-align:right">+24</td>
+</tr>
+<tr>
+<td>P2-C</td>
+<td style="text-align:right">25/25</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">−7</td>
+<td style="text-align:right">+12</td>
+</tr>
+<tr>
+<td>P3-C</td>
+<td style="text-align:right">70/70</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">−12</td>
+<td style="text-align:right">+17</td>
+</tr>
+<tr>
+<td>P5</td>
+<td style="text-align:right">40/40</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td><strong>Total</strong></td>
+<td style="text-align:right"><strong>185/185</strong></td>
+<td style="text-align:right"><strong>9</strong></td>
+<td style="text-align:right"><strong>−35</strong></td>
+<td style="text-align:right"><strong>+53</strong></td>
+</tr>
+</tbody>
+</table>
+<p>This advantage is retrospective. The fixed list uses benchmark IDs and was chosen after observing the earlier layouts. In P5 alone it matched the support rule’s control outcomes with 40 fewer queries. P5 contains no T5 localization errors and cannot test the cost of skipping such an error. Conversely, the support rule can run without task IDs, yet P5 provides no evidence that it can distinguish risky from safe support scenes. The data support candidate comparison across the tested layouts. Selecting when to call it remains open.</p>
+<h2>6  Scope and failure modes</h2>
+<p><strong>Execution after localization.</strong> In two crowded T0 scenes, even the simulator-selected correct candidate led to zero successes in 12 runs. The controller can fail after the identity decision is resolved. A correct first-frame choice alone did not ensure success in 582 of 4,830 crop-policy runs in §4.5.</p>
+<p><strong>Cross-suite evidence.</strong> In a separate LIBERO-Object test on 95 scenes, a single-candidate verifier with clean close-ups detected eight of 13 label confusions. Re-localization added nine successes on T0 but lost 16 on the other tasks, a net loss of seven across 66 paired runs. This experiment used a different question and candidate set. Transfer of pairwise corner verification to this suite remains untested.</p>
+</section>
+<section><h2>7  Conclusion</h2>
+<p>At equal visual convolution cost, routing a compact view to a tracked object improved manipulation success on familiar simulated tasks. Incorrect initialization concentrated distractor lifts in a small set of scenes. A second query with corner markers repaired target swaps across the layouts tested here. The value of that query depended on the baseline error rate. In a task where the initial choice was always correct, reviewing it introduced avoidable harm.</p>
+<p>The results cover new initial states and constructed layout shifts in simulation. We have yet to test unseen task categories, longer action sequences or physical robots. The frozen redirection study used one policy checkpoint. Reset drift also limits some P2-C comparisons. In the main P2-C subset, 24 of 36 changed pairs matched on both hashes. Those pairs contributed 23 additional successes and 24 fewer lifts out of the full gains of 31 and 36, respectively.</p>
+<h3>Reproducibility</h3>
+<p>The PDF embeds <a href="../docs/assets/results.zip">results.zip</a> and <a href="references.bib">references.bib</a>. After extraction, run <code>python results/audit.py</code> with NumPy and SciPy for the policy statistics and verification tables. The command <code>python results/verify.py</code> isolates the marker comparison in §5.2, P4-A selection, P4-C validation, P5 and the matched analysis in §5.7. The archive includes per-scene decisions, paired outcomes, source digests and expected output. Timing benchmarks, collision classification, the early API investigation and the separate Object verification pilot require additional project records. Replaying the simulator or calling the VLM requires separate assets and services.</p>
+<h2>References</h2>
+<ol>
+<li>B. Liu et al. <a href="https://arxiv.org/abs/2306.03310">LIBERO: Benchmarking Knowledge Transfer for Lifelong Robot Learning</a>. 2023.</li>
+<li>S. Levine, C. Finn, T. Darrell and P. Abbeel <a href="https://arxiv.org/abs/1504.00702">End-to-End Training of Deep Visuomotor Policies</a>. 2015.</li>
+<li>M. Jaderberg, K. Simonyan, A. Zisserman and K. Kavukcuoglu <a href="https://arxiv.org/abs/1506.02025">Spatial Transformer Networks</a>. 2015.</li>
+<li>Z. Zhuang et al. <a href="https://arxiv.org/abs/2608.13422">Attention from Action, for Action: Emergent Visual Bottlenecks for Policy Learning</a>. 2026.</li>
+<li>B. Chen, L. Zha, C. K. Liu and G. Tevet <a href="https://arxiv.org/abs/2610.20064">FoveaVLA: Foveation Actions Replace the Wrist Camera in VLAs</a>. 2026.</li>
+<li>A. Zeng et al. <a href="https://arxiv.org/abs/2010.14406">Transporter Networks: Rearranging the Visual World for Robotic Manipulation</a>. 2020.</li>
+<li>M. Shridhar, L. Manuelli and D. Fox <a href="https://arxiv.org/abs/2109.12098">CLIPort: What and Where Pathways for Robotic Manipulation</a>. 2021.</li>
+<li>M. Shridhar, L. Manuelli and D. Fox <a href="https://arxiv.org/abs/2209.05451">Perceiver-Actor: A Multi-Task Transformer for Robotic Manipulation</a>. 2022.</li>
+<li>Y. Jiang et al. <a href="https://arxiv.org/abs/2210.03094">VIMA: General Robot Manipulation with Multimodal Prompts</a>. 2022.</li>
+<li>W. Huang et al. <a href="https://arxiv.org/abs/2307.05973">VoxPoser: Composable 3D Value Maps for Robotic Manipulation with Language Models</a>. 2023.</li>
+<li>J. Yang et al. <a href="https://arxiv.org/abs/2310.11441">Set-of-Mark Prompting Unleashes Extraordinary Visual Grounding in GPT-4V</a>. 2023.</li>
+<li>W. Huang et al. <a href="https://arxiv.org/abs/2207.05608">Inner Monologue: Embodied Reasoning through Planning with Language Models</a>. 2022.</li>
+<li>Y. Guo, Y. Wang, L. Zha and J. Chen <a href="https://arxiv.org/abs/2307.00329">DoReMi: Grounding Language Model by Detecting and Recovering from Plan-Execution Misalignment</a>. 2023.</li>
+<li>S. Fei et al. <a href="https://arxiv.org/abs/2510.13626">LIBERO-Plus: In-depth Robustness Analysis of Vision-Language-Action Models</a>. 2025.</li>
+<li>S. Higham, R. A. Izzo, M. Matteucci and A. Suglia <a href="https://arxiv.org/abs/2610.01351">Is Success All You Need? Investigating the Impact of Input Perturbations on VLA Behaviour in Tabletop Manipulation Tasks</a>. 2026.</li>
+<li>K. He, X. Zhang, S. Ren and J. Sun <a href="https://arxiv.org/abs/1512.03385">Deep Residual Learning for Image Recognition</a>. 2015.</li>
+</ol>
+</section></body></html>

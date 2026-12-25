@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="author" content="Ke Meng (孟轲)">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>机器人该看哪里？ · Target-Centric Routing</title>
+<meta name="description" content="目标中心视觉路由的交互实验页。对比机器人操作中的局部裁剪、全图输入和首帧定位误差。">
+<link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script defer src="assets/experiment.js"></script><script defer src="main.js"></script>
+</head>
+<body>
+<header class="shell"><a class="brand" href="#intro"><img width="34" height="34" src="assets/mark.svg" alt="">Target-Centric Routing</a>
+<nav><a href="#results" data-en="Results">实验结果</a><a href="#audit" data-en="Error analysis">误抬分析</a><a href="#resources" data-en="Resources">研究资料</a></nav>
+<button id="lang" aria-label="Switch language / 切换语言">EN</button></header>
+<main>
+<section id="intro" class="shell hero">
+<div class="intro">
+<div class="eyebrow"><i></i>LIBERO-SPATIAL &nbsp; / &nbsp; RESEARCH NOTE</div>
+<h1><span data-en="Where should">机器人</span><br><em data-en="robots look?">该看哪里？</em></h1>
+<p class="byline" data-en="Ke Meng · Independent Researcher, China">孟轲 · 独立研究者，中国</p>
+<p class="lead" data-en="Two identical bowls. One instruction. With the same 48 × 48 input budget, how much does it matter which part of the scene the robot sees?">桌上有两只相同的碗，指令只指定了其中一只。给机器人同样的 48 × 48 像素，看整张桌子和看目标附近，结果能差多少？</p>
+<div class="actions"><a class="btn" href="#results"><span data-en="Explore results">查看实验结果</span> <span>↓</span></a><a class="secondary" href="assets/preprint.pdf"><span data-en="Paper (PDF)">英文论文初稿</span> ↗</a></div>
+</div>
+<figure class="demo">
+<div class="camera" id="camera">
+<img id="scene" src="assets/t2.png" width="512" height="512" alt="LIBERO 仿真桌面、机械臂与两只同款黑碗">
+<div class="topline"><span id="frame">T02 / 12</span><span>AGENT VIEW</span></div>
+<div class="roi" id="roi"></div>
+<div class="pip"><canvas id="pixels" width="48" height="48" aria-label="48 × 48"></canvas><span>48 × 48</span></div>
+<div class="scene-nav"><button id="prev" aria-label="上个场景 / Previous scene">←</button><span id="counter">01 / 04</span><button id="next" aria-label="下个场景 / Next scene">→</button></div>
+<div class="instruction" id="instruction" aria-live="polite"></div>
+</div>
+<div class="tabs" role="group" aria-label="主视角 / Main view">
+<button data-mode="box" aria-pressed="true" data-en="Target">目标碗</button>
+<button data-mode="other" aria-pressed="false" data-en="Distractor">干扰碗</button>
+<button data-mode="full" aria-pressed="false" data-en="Full view">全图</button>
+</div>
+<figcaption data-en="Switch views or scenes to explore the simulated first frame. The inset illustrates the input.">切换视野或场景，观察右上角的输入示意。画面来自仿真首帧。</figcaption>
+</figure>
+</section>
+<section id="results" class="band"><div class="shell">
+<div class="section-label"><b>01</b> <span data-en="Matched visual compute">等视觉算力对照</span></div>
+<h2 data-en="The target crop won across all 10 seeds.">十个训练种子，目标裁剪全部领先。</h2>
+<p class="bodytext" data-en="Each variant ran on 400 new initial states across 10 familiar tasks per seed. The 48 × 48 wrist view, explicit geometry inputs and 129.25 M visual convolution MACs per forward were matched between the two main conditions.">每组策略都在 10 个已训练任务的 400 个新初态上测试，每个训练种子各跑一遍。两个主要对照组使用相同的 48 × 48 腕部视野和显式几何信息，每次前向的视觉卷积计算量均为 129.25 M MACs。</p>
+<p class="note" data-en="A vision-language model locates the bowl in the first frame. A tracker updates the crop as the arm moves. Only the main view changes in the demo above.">视觉语言模型在首帧定位碗，追踪器随机械臂运动更新裁剪区域。上方演示只切换主视角。</p>
+<div class="graph">
+<div class="score"><div class="eyebrow" data-en="Success rate difference">成功率差值</div><strong id="gain">+48.6</strong><small data-en="percentage points">个百分点</small><p id="caption" aria-live="polite"></p></div>
+<div class="bars">
+<label for="seed" data-en="Training seed">训练种子</label><select id="seed"><option value="-1" data-en="All 10 seeds">全部 10 个种子</option></select>
+<div class="row"><span data-en="Target crop + geometry">目标裁剪 + 几何信息</span><b>84.4%</b><div><i></i></div></div>
+<div class="row"><span data-en="Target crop without Gaze¹">目标裁剪，无 Gaze¹</span><b>80.2%</b><div><i></i></div></div>
+<div class="row"><span data-en="Full view + geometry">全图 + 几何信息</span><b>35.8%</b><div><i></i></div></div>
+<div class="scale"><span>0%</span><span>50%</span><span>100%</span></div>
+</div>
+</div>
+<p class="note" data-en="¹ This arm removes all eight Gaze fields and retains tracking. Across seeds, the paired gain over the full view is 48.58 pp (exact two-sided sign-flip p = 0.00195). The extra 4.175 pp from geometry is inconclusive under the paired t-test with Holm correction (p = 0.075).">¹ 去掉全部 8 维 Gaze 输入后仍保留追踪器。十种子下，完整裁剪组相对全图的配对增益为 48.58 个百分点（双侧精确符号翻转检验 p = 0.00195）。显式几何信息的额外增益为 4.175 个百分点，配对 t 检验经 Holm 校正后 p = 0.075，证据仍有限。</p>
+<details><summary data-en="How does a wrong initial selection affect the ten-seed results?">首帧选错时，十种子主实验中发生了什么？</summary>
+<p class="bodytext" data-en="Including development states, the crop and full-view policies with Gaze lifted the distractor in 147 and 144 of 5,000 runs. On the same 17 mislocalized scenes, the counts were 143 and 38 out of 170. Even with correct localization, the crop policy failed in 582 of 4,830 runs.">计入开发初态后，带 Gaze 的目标裁剪组和全图组各运行 5,000 局，分别有 147 局和 144 局误抬干扰碗。在首帧选错的 17 个场景中，两组各运行 170 局，分别有 143 局和 38 局误抬。即使定位正确，裁剪组仍有 582/4,830 局未完成任务。</p></details>
+<div class="eff"><strong>6.89×</strong><div><h3 data-en="128 × 128 full view vs. 48 × 48 crop">128 × 128 全图与 48 × 48 裁剪</h3>
+<p data-en="The larger policy used 1.848 GFLOPs per forward versus 0.268 for the crop, counting convolution and linear layers. This ratio excludes localization, tracking and network time. It does not measure task speed.">按卷积与线性层计，单次策略前向计算量从 1.848 降至 0.268 GFLOPs。该比值不含首帧定位、追踪和网络开销，不能换算成任务执行提速。</p></div></div>
+</div></section>
+<section id="audit" class="shell section">
+<div class="section-label"><b>02</b> <span data-en="Independent error audit">独立误抬审计</span></div>
+<h2 data-en="A successful pick can still move the wrong bowl.">任务成功了，也可能抬起过干扰碗。</h2>
+<p class="bodytext" data-en="A separate analysis of six policies trained without the auxiliary prediction loss (seeds 42–47) covers all 500 scenes, including development states. Each scene shares a single initial localization across six policies. We count a wrong lift when the distractor rises more than 3.8 cm above its initial height.">这一部分单独分析六个去掉辅助预测损失的策略（种子 42–47），包含开发初态在内共 500 个场景。每个场景的六个策略共享首帧定位结果。干扰碗高出初始位置超过 3.8 厘米，记为一次误抬。</p>
+<div class="matrix"><div class="fact"><strong>84<span> / 102</span></strong><h3 data-en="Wrong lifts after a localization error">首帧选错后的误抬</h3><p data-en="All 102 runs failed. The same 17 initial errors recur across six seeds.">17 个首帧错误场景各运行六次。102 局均未完成任务，其中 84 局误抬。</p></div><div class="fact"><strong>7<span> / 2,898</span></strong><h3 data-en="Wrong lifts after a correct start">首帧选对后的误抬</h3><p data-en="All seven ended in task success. They occurred in just two drawer scenes, initial states 03 and 49.">这七局全部通过了任务成功判定，集中在抽屉任务的两个初态，编号 03 和 49。</p></div></div>
+<h3 data-en="Which decisions merit a second look?">哪些场景值得再看一眼？</h3>
+<p class="bodytext" data-en="The same corner verifier was evaluated on 1,110 scenes. Repairs count support-relation errors. The last two columns show net changes across six policy seeds relative to skipping review.">在相同的 1,110 个场景上，三种规则共用一个角标复核器。修复率只统计支撑关系错误。最后两列是相对跳过复核的六个策略种子合计变化。</p>
+<div class="scroll"><table class="verification"><thead><tr>
+<th data-en="Rule">复核规则</th><th data-en="Queries">调用</th><th data-en="Repairs">修复</th><th data-en="False flips">正确误改</th><th data-en="Δ successes">成功变化</th><th data-en="Δ lifts">误抬变化</th>
+</tr></thead><tbody>
+<tr><th data-en="Edge or nearby">边缘或邻近</th><td>389</td><td>59/72</td><td>0/330</td><td>+307</td><td>−273</td></tr>
+<tr><th data-en="Task list (T3, T7, T9)">固定名单（T3、T7、T9）</th><td>435</td><td>72/72</td><td>1/363</td><td>+369</td><td>−312</td></tr>
+<tr><th data-en="All support relations">全部支撑关系</th><td>620</td><td>72/72</td><td>10/548</td><td>+334</td><td>−259</td></tr>
+</tbody></table></div>
+<p class="note" data-en="We derived the task list after inspecting earlier layouts. The support rule added 185 T5 reviews, all initially correct. Nine false switches cost 35 successes and added 53 lifts. The comparison excludes P4-C, which reviewed only edge-selected scenes.">固定名单来自对早期布局的事后分析。支撑关系规则多复核了 185 个首帧全对的 T5 场景，9 次误改让策略少成功 35 局、多误抬 53 局。P4-C 只记录了边缘规则触发的复核，未纳入同场景比较。</p>
+<p class="note" data-en="On 200 new scenes in P4-C the frozen edge rule repaired 6/6 errors. After randomizing layouts within tasks, it caught 1/11 on the balanced P5 subset. Both broader rules repaired 31/31 errors across all 160 P5 scenes and made one incorrect switch each.">P4-C 的 200 个新场景中，冻结的边缘规则修复了 6/6 个错误。同任务随机布局后，它在 P5 均衡子集只修复 1/11。固定名单和支撑关系规则在 P5 全部 160 景中均修复了 31/31 个错误，各误改 1 次。</p>
+<details><summary data-en="Inspect all 17 initial errors and the two drawer scenes">逐场景查看 17 个初始错误和 2 个抽屉场景</summary>
+<div class="scroll"><img src="assets/errors.svg" alt="按六个训练种子标出误抬发生的场景 / Wrong lifts by scene and seed"></div>
+<p class="note" data-en="Each column is one scene and each row is a seed. A red cross marks a wrong lift with failure, a green plus a wrong lift with success. The bottom row indicates whether a separate review was triggered.">每列对应一个场景，每行对应一个种子。红叉表示误抬且任务失败，绿加号表示误抬且成功。底行标出独立首帧复核是否触发。</p></details>
+</section>
+<section class="band" id="resources"><div class="shell">
+<div class="section-label"><b>03</b> <span data-en="Research materials">研究资料</span></div>
+<h2 data-en="Check the numbers.">复核实验结果</h2>
+<a class="resource" href="assets/preprint.pdf"><span data-en="English preprint · 12 pages">英文预印本 · 12 页</span><small>PDF ↗</small></a>
+<a class="resource" href="assets/paper.pdf"><span data-en="Full paper with data and audit scripts">附逐局数据和复算脚本的完整版</span><small>PDF ↗</small></a>
+<a class="resource" href="assets/references.bib" download><span data-en="Paper references · BibTeX">论文参考文献 · BibTeX</span><small>BIB ↓</small></a>
+<a class="resource" href="assets/spatial.csv" download><span data-en="Spatial benchmark · 10 seeds">主实验 · 十种子成功数</span><small>CSV ↓</small></a>
+<a class="resource" href="study.html"><span data-en="Error analysis · Chinese draft">误抬研究 · 中文初稿</span><small>HTML ↗</small></a>
+<a class="resource" href="assets/audit.zip" download><span data-en="Audit · 3,000 episodes, 500 scenes and Python scripts">误抬审计 · 3,000 局记录、500 个场景与复算脚本</span><small>ZIP ↓</small></a>
+<a class="resource" href="assets/results.zip" download><span data-en="Paper data · Rollout tables and statistical audit">英文论文 · 逐局数据与统计复算脚本</span><small>ZIP ↓</small></a>
+<p class="note" data-en="Run python results/audit.py after extraction for the policy analysis and P4–P5 comparisons. Run python results/verify.py for the verification tables alone.">解压后运行 python results/audit.py 可复算策略实验与 P4、P5 对照。只复算复核实验可运行 python results/verify.py。</p>
+<p class="note" data-en="All runs are simulated. The six-seed ZIP uses the Python 3.10+ standard library. The paper ZIP also needs NumPy and SciPy. No weights or private credentials are included.">全部实验来自仿真。六种子误抬审计使用 Python 3.10 及以上版本的标准库。论文复算包还需安装 NumPy 和 SciPy，运行 python results/audit.py。两者均无需模型权重或密钥。</p>
+</div></section></main>
+<footer class="shell"><span>Target-Centric Routing · 2026</span><a href="#intro" data-en="Back to top ↑">回到顶部 ↑</a></footer>
+</body></html>

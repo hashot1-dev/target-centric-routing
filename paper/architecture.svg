@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="224" viewBox="0 0 960 224" role="img" aria-labelledby="name detail">
+<title id="name">Target-centric visual routing during control</title>
+<desc id="detail">The VLM assigns object roles on the first frame. The tracker updates the target box. The policy receives a crop of the main view, the wrist image, robot state, and optionally Gaze, and outputs four actions.</desc>
+<rect width="960" height="224" rx="10" fill="#f0f6f7"/>
+<g font-family="Liberation Sans,Arial,sans-serif" text-anchor="middle" fill="#234759">
+<g font-size="17">
+<text x="96" y="27">Instruction + frame 0</text>
+<text x="378" y="27">Current main view</text>
+<text x="712" y="27">Wrist image + robot state</text>
+</g>
+<path d="M96 36V63 M378 35V43H284V63 M378 43H474V63 M675 36V63" fill="none" stroke="#466575" stroke-width="2.5"/>
+<path d="M90 57h12l-6 11z M278 57h12l-6 11z M468 57h12l-6 11z M669 57h12l-6 11z" fill="#466575"/>
+<g stroke="#aec7cc" stroke-width="2" fill="white">
+<rect x="15" y="69" width="162" height="82" rx="8"/>
+<rect x="204" y="69" width="160" height="82" rx="8"/>
+<rect x="391" y="69" width="166" height="82" rx="8" fill="#d8f0e9" stroke="#158277"/>
+<rect x="584" y="69" width="182" height="82" rx="8" fill="#15455a" stroke="#15455a"/>
+<rect x="794" y="69" width="150" height="82" rx="8"/>
+</g>
+<g stroke="#186c66" stroke-width="3"><path d="M178 110h19 M365 110h19 M558 110h19 M767 110h19"/></g>
+<path fill="#186c66" d="M191 103v14l12-7z M378 103v14l12-7z M571 103v14l12-7z M780 103v14l12-7z"/>
+<g font-size="22" font-weight="bold">
+<text x="96" y="102">VLM</text><text x="284" y="102">Tracker</text>
+<text x="474" y="102" fill="#08665d">Crop</text><text x="675" y="102" fill="white">Policy</text><text x="869" y="102">Robot</text>
+</g>
+<g font-size="17">
+<text x="96" y="130">Assign roles</text><text x="284" y="130">Update box</text><text x="474" y="130">Resize to 48 × 48</text>
+<text x="675" y="130" fill="white">Predict actions</text><text x="869" y="130">Execute 4 steps</text>
+</g>
+<path d="M284 153V187H345 M605 187H675V160" stroke="#a34c19" stroke-width="2.7" stroke-dasharray="7 5" fill="none"/>
+<path d="M669 165h12l-6-12z" fill="#a34c19"/>
+<text x="475" y="193" fill="#924115" font-size="18" font-weight="bold">Optional 8-D Gaze input</text>
+</g></svg>
