@@ -3,7 +3,7 @@
 **Ke Meng (孟轲)**<br>
 Independent Researcher, China
 
-[Preprint (PDF)](output/pdf/target-centric-routing-preprint.pdf) · [Paper with audit files](paper/paper.pdf) · [Manuscript](paper/paper.md) · [BibTeX](paper/references.bib) · [Project page](docs/index.html) · [Rollout data and audit scripts](docs/assets/results.zip)
+[Preprint (PDF)](output/pdf/target-centric-routing-preprint.pdf) · [Paper with audit files](paper/paper.pdf) · [Manuscript](paper/paper.md) · [BibTeX](paper/references.bib) · [Interactive project page](https://hashot1-dev.github.io/target-centric-routing/) · [Rollout data and audit scripts](docs/assets/results.zip)
 
 On ten LIBERO-Spatial tasks, a tracked target crop raised success by **48.58 percentage points** relative to a downsampled full view. Both main conditions use a 48 × 48 wrist image and explicit target, destination and state information (Gaze). Across ten seeds, each policy ran on the same 400 new initial states. All ten paired seed differences were positive (two-sided exact sign-flip p = 0.00195).
 
